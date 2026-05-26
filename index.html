@@ -1091,19 +1091,21 @@ score
 
 const prompt = `
 
-Analyze this student's academic habits.
+Analyze this student productivity data.
 
 Study Hours: ${study}
 Sleep Hours: ${sleep}
-Social Media: ${social}
-Grade: ${grade}
+Social Media Hours: ${social}
+Academic Grade: ${grade}
 Productivity Score: ${score}
 
 Give:
 - productivity evaluation
 - academic prediction
+- recommendations
 - motivational advice
-- improvement recommendations
+
+Respond professionally and friendly.
 
 `;
 
@@ -1112,47 +1114,33 @@ try{
 const response =
 await fetch(
 
-"https://api.openai.com/v1/chat/completions",
+"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyCf6XuK2h6PJZpNrN2WU3MoNRA9_9HtK8o",
 
 {
 
 method:"POST",
 
 headers:{
-
-"Content-Type":"application/json",
-
-"Authorization":
-"Bearer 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"
-
+"Content-Type":"application/json"
 },
 
 body:JSON.stringify({
 
-model:"gpt-4.1-mini",
-
-messages:[
+contents:[
 
 {
 
-role:"system",
-
-content:
-"You are an academic productivity AI."
-
-},
+parts:[
 
 {
+text:prompt
+}
 
-role:"user",
-
-content:prompt
+]
 
 }
 
-],
-
-max_tokens:250
+]
 
 })
 
@@ -1163,11 +1151,15 @@ max_tokens:250
 const data =
 await response.json();
 
+console.log(data);
+
 const aiText =
+
 data
-.choices[0]
-.message
-.content;
+.candidates[0]
+.content
+.parts[0]
+.text;
 
 document
 .getElementById('analysisText')
@@ -1188,14 +1180,24 @@ catch(error){
 console.log(error);
 
 document
+.getElementById('analysisText')
+.innerText =
+'AI temporarily unavailable';
+
+document
 .getElementById('analysisBox')
+.innerText =
+'AI temporarily unavailable';
+
+document
+.getElementById('coachText')
 .innerText =
 'AI temporarily unavailable';
 
 }
 
 }
-
+  
 async function saveHistory(
 study,
 sleep,
